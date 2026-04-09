@@ -22,7 +22,7 @@ def handler(event: dict, context) -> None:
 
 
 def _process(bucket: str, key: str) -> None:
-    """Read one Bronze JSON file and write normalized Silver Parquet."""
+    """Read one Bronze JSON file and write normalized Silver Parquet, one file per measurement date."""
     obj = s3.get_object(Bucket=bucket, Key=key)
     envelope = json.loads(obj["Body"].read())
 
@@ -37,17 +37,23 @@ def _process(bucket: str, key: str) -> None:
     df = pd.DataFrame(rows)
     df["ts"] = pd.to_datetime(df["ts"], utc=True)
     df["pulled_at"] = pd.to_datetime(df["pulled_at"], utc=True)
+    df["_date"] = df["ts"].dt.date
 
-    match = re.search(r"year=(\d+)/month=(\d+)/day=(\d+)", key)
-    year, month, day = match.group(1), match.group(2), match.group(3)
-    silver_key = f"silver/metrics/year={year}/month={month}/day={day}/metrics.parquet"
+    written = 0
+    for measure_date, day_df in df.groupby("_date"):
+        day_df = day_df.drop(columns=["_date"])
+        year = f"{measure_date.year:04d}"
+        month = f"{measure_date.month:02d}"
+        day = f"{measure_date.day:02d}"
+        silver_key = f"silver/metrics/year={year}/month={month}/day={day}/metrics.parquet"
 
-    buf = io.BytesIO()
-    pq.write_table(pa.Table.from_pandas(df), buf)
-    buf.seek(0)
+        buf = io.BytesIO()
+        pq.write_table(pa.Table.from_pandas(day_df, preserve_index=False), buf)
+        buf.seek(0)
+        s3.put_object(Bucket=bucket, Key=silver_key, Body=buf.read())
+        written += len(day_df)
 
-    s3.put_object(Bucket=bucket, Key=silver_key, Body=buf.read())
-    print(f"Written {len(rows)} rows → {silver_key}")
+    print(f"Written {written} rows across {df['_date'].nunique()} day(s) from {key}")
 
 
 def _extract_rows(rpc_response: dict, pulled_at: str) -> list[dict]:
