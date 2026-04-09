@@ -21,32 +21,25 @@ SAMPLE_ENVELOPE = {
         "jsonrpc": "2.0",
         "id": "x",
         "result": {
-            "content": [
-                {
-                    "type": "text",
-                    "text": json.dumps({
-                        "data": {
-                            "metrics": [
-                                {
-                                    "name": "heart_rate",
-                                    "units": "count/min",
-                                    "data": [
-                                        {"date": "2026-04-09 08:32:00 +0000", "qty": 62.0, "source": "Apple Watch"},
-                                        {"date": "2026-04-09 09:00:00 +0000", "qty": 68.0, "source": "Apple Watch"},
-                                    ],
-                                },
-                                {
-                                    "name": "step_count",
-                                    "units": "count",
-                                    "data": [
-                                        {"date": "2026-04-09 08:00:00 +0000", "qty": 250.0, "source": "iPhone"},
-                                    ],
-                                },
-                            ]
-                        }
-                    }),
-                }
-            ]
+            "data": {
+                "metrics": [
+                    {
+                        "name": "heart_rate",
+                        "units": "count/min",
+                        "data": [
+                            {"date": "2026-04-09 08:32:00 +0000", "qty": 62.0, "source": "Apple Watch"},
+                            {"date": "2026-04-09 09:00:00 +0000", "qty": 68.0, "source": "Apple Watch"},
+                        ],
+                    },
+                    {
+                        "name": "step_count",
+                        "units": "count",
+                        "data": [
+                            {"date": "2026-04-09 08:00:00 +0000", "qty": 250.0, "source": "iPhone"},
+                        ],
+                    },
+                ]
+            }
         },
     },
 }

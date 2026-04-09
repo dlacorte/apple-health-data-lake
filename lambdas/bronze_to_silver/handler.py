@@ -51,12 +51,10 @@ def _process(bucket: str, key: str) -> None:
 
 
 def _extract_rows(rpc_response: dict, pulled_at: str) -> list[dict]:
-    """Parse MCP-style JSON-RPC result into flat row dicts."""
+    """Parse Health Auto Export JSON-RPC result into flat row dicts."""
     try:
-        content_text = rpc_response["result"]["content"][0]["text"]
-        health_data = json.loads(content_text)
-        metrics = health_data["data"]["metrics"]
-    except (KeyError, IndexError, json.JSONDecodeError) as exc:
+        metrics = rpc_response["result"]["data"]["metrics"]
+    except (KeyError, TypeError) as exc:
         print(f"Unexpected response structure: {exc}")
         return []
 
