@@ -1,0 +1,2 @@
+[console_scripts]
+health-sync = health_sync.cli:main
