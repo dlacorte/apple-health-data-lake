@@ -65,14 +65,6 @@ class HealthLakeStack(Stack):
             actions=["s3:PutObject"],
             resources=[f"{bucket.bucket_arn}/silver/*"],
         ))
-        bronze_to_silver.add_to_role_policy(iam.PolicyStatement(
-            actions=["glue:GetDatabase", "glue:GetTable", "glue:BatchCreatePartition"],
-            resources=[
-                f"arn:aws:glue:{self.region}:{self.account}:catalog",
-                f"arn:aws:glue:{self.region}:{self.account}:database/health",
-                f"arn:aws:glue:{self.region}:{self.account}:table/health/*",
-            ],
-        ))
         bucket.add_event_notification(
             s3.EventType.OBJECT_CREATED,
             s3n.LambdaDestination(bronze_to_silver),
