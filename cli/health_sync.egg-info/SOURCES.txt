@@ -1,8 +1,0 @@
-pyproject.toml
-cli/health_sync/__init__.py
-cli/health_sync.egg-info/PKG-INFO
-cli/health_sync.egg-info/SOURCES.txt
-cli/health_sync.egg-info/dependency_links.txt
-cli/health_sync.egg-info/entry_points.txt
-cli/health_sync.egg-info/requires.txt
-cli/health_sync.egg-info/top_level.txt
