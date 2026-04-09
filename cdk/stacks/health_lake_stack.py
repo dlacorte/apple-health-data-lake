@@ -120,22 +120,51 @@ class HealthLakeStack(Stack):
 
         # ── CLI IAM user ─────────────────────────────────────────────────────
         cli_user = iam.User(self, "CliUser", user_name="health-sync-cli")
+
+        # Bronze upload
         cli_user.add_to_policy(iam.PolicyStatement(
             actions=["s3:PutObject"],
             resources=[f"{bucket.bucket_arn}/bronze/*"],
         ))
+        # Read all layers (Athena reads S3 directly)
         cli_user.add_to_policy(iam.PolicyStatement(
-            actions=["glue:BatchCreatePartition", "glue:GetTable", "glue:GetDatabase"],
-            resources=["*"],
+            actions=["s3:GetObject"],
+            resources=[
+                f"{bucket.bucket_arn}/bronze/*",
+                f"{bucket.bucket_arn}/silver/*",
+                f"{bucket.bucket_arn}/gold/*",
+            ],
         ))
+        # Athena needs ListBucket for partition scans
         cli_user.add_to_policy(iam.PolicyStatement(
-            actions=["athena:StartQueryExecution", "athena:GetQueryExecution"],
-            resources=["*"],
+            actions=["s3:ListBucket"],
+            resources=[bucket.bucket_arn],
         ))
+        # Athena results bucket
         cli_user.add_to_policy(iam.PolicyStatement(
-            actions=["s3:PutObject", "s3:GetObject"],
-            resources=[f"{athena_bucket.bucket_arn}/*"],
+            actions=["s3:PutObject", "s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"],
+            resources=[athena_bucket.bucket_arn, f"{athena_bucket.bucket_arn}/*"],
         ))
+        # Athena queries (scoped to health workgroup)
+        cli_user.add_to_policy(iam.PolicyStatement(
+            actions=[
+                "athena:StartQueryExecution",
+                "athena:GetQueryExecution",
+                "athena:GetQueryResults",
+                "athena:StopQueryExecution",
+            ],
+            resources=[f"arn:aws:athena:{self.region}:{self.account}:workgroup/health"],
+        ))
+        # Glue catalog (scoped to health database)
+        cli_user.add_to_policy(iam.PolicyStatement(
+            actions=["glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:BatchCreatePartition"],
+            resources=[
+                f"arn:aws:glue:{self.region}:{self.account}:catalog",
+                f"arn:aws:glue:{self.region}:{self.account}:database/health",
+                f"arn:aws:glue:{self.region}:{self.account}:table/health/*",
+            ],
+        ))
+        # build-gold command
         silver_to_gold.grant_invoke(cli_user)
 
         # ── Outputs ──────────────────────────────────────────────────────────
