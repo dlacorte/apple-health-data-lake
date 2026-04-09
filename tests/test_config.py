@@ -23,3 +23,22 @@ def test_load_config_uses_default_port(tmp_path):
     )
     cfg = load_config(config_file)
     assert cfg.iphone.port == 9000
+
+
+def test_load_config_profile_is_optional(tmp_path):
+    config_file = tmp_path / "config.toml"
+    config_file.write_text(
+        '[iphone]\nhost = "10.0.0.1"\n\n[aws]\nregion = "eu-central-1"\nbucket = "b"\n'
+    )
+    cfg = load_config(config_file)
+    assert cfg.aws.profile is None
+
+
+def test_load_config_reads_profile(tmp_path):
+    config_file = tmp_path / "config.toml"
+    config_file.write_text(
+        '[iphone]\nhost = "10.0.0.1"\n\n'
+        '[aws]\nregion = "eu-central-1"\nbucket = "b"\nprofile = "health-sync"\n'
+    )
+    cfg = load_config(config_file)
+    assert cfg.aws.profile == "health-sync"

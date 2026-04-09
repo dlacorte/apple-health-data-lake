@@ -16,6 +16,7 @@ class IPhoneConfig:
 class AWSConfig:
     region: str
     bucket: str
+    profile: str | None = None
 
 
 @dataclass
@@ -35,5 +36,6 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         aws=AWSConfig(
             region=data["aws"]["region"],
             bucket=data["aws"]["bucket"],
+            profile=data["aws"].get("profile"),
         ),
     )
