@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -61,7 +62,6 @@ def pull(days: int | None, from_date: str | None, to_date: str | None) -> None:
 @click.option("--out", default=None, help="Save raw JSON to this file instead of printing")
 def peek(host: str, port: int, days: int, out: str | None) -> None:
     """Pull health data from iPhone and print locally — no AWS needed."""
-    from datetime import timedelta, timezone
     now = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     start, end = now - timedelta(days=days), now
 
@@ -75,7 +75,6 @@ def peek(host: str, port: int, days: int, out: str | None) -> None:
     raw = json.dumps(payload, indent=2)
 
     if out:
-        import pathlib
         pathlib.Path(out).write_text(raw)
         click.echo(f"Saved to {out}")
     else:
