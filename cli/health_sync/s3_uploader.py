@@ -12,6 +12,7 @@ def upload_bronze(
     date_to: datetime,
     data_type: str,
     rpc_response: dict,
+    profile: str | None = None,
 ) -> str:
     pulled_at = datetime.now(timezone.utc)
 
@@ -31,7 +32,8 @@ def upload_bronze(
         f"pull_{pulled_at.strftime('%Y%m%dT%H%M%SZ')}.json"
     )
 
-    boto3.client("s3", region_name=region).put_object(
+    session = boto3.Session(profile_name=profile)
+    session.client("s3", region_name=region).put_object(
         Bucket=bucket,
         Key=key,
         Body=json.dumps(envelope, ensure_ascii=False).encode("utf-8"),
