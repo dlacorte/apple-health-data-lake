@@ -84,7 +84,14 @@ class HealthLakeStack(Stack):
             memory_size=512,
             environment={"BUCKET_NAME": bucket.bucket_name},
         )
-        bucket.grant_read_write(silver_to_gold)
+        silver_to_gold.add_to_role_policy(iam.PolicyStatement(
+            actions=["s3:GetObject"],
+            resources=[f"{bucket.bucket_arn}/silver/*"],
+        ))
+        silver_to_gold.add_to_role_policy(iam.PolicyStatement(
+            actions=["s3:PutObject"],
+            resources=[f"{bucket.bucket_arn}/gold/*"],
+        ))
         events.Rule(
             self, "DailyGoldBuild",
             schedule=events.Schedule.cron(minute="0", hour="2"),
