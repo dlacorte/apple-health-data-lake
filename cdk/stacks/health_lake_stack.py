@@ -135,9 +135,9 @@ class HealthLakeStack(Stack):
                 f"{bucket.bucket_arn}/gold/*",
             ],
         ))
-        # Athena needs ListBucket for partition scans
+        # Athena needs ListBucket + GetBucketLocation for partition scans
         cli_user.add_to_policy(iam.PolicyStatement(
-            actions=["s3:ListBucket"],
+            actions=["s3:ListBucket", "s3:GetBucketLocation"],
             resources=[bucket.bucket_arn],
         ))
         # Athena results bucket
